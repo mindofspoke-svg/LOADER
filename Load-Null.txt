@@ -1,420 +1,53 @@
-local PriorityLayers = {
-	Enum.AnimationPriority.Core,
-	Enum.AnimationPriority.Idle,
-	Enum.AnimationPriority.Movement,
-	Enum.AnimationPriority.Action,
-	Enum.AnimationPriority.Action2,
-	Enum.AnimationPriority.Action3,
-	Enum.AnimationPriority.Action4
+-- mey hert.. cohd
+-- nivir git uld
+-- eye sivd da, world
+return {
+	C = {
+		{
+			Keyframe = "C_Frame_1",
+			Time = 0.0000,
+			Duration = 0.3500,
+			CFrame = CFrame.new(0, 0, -2),
+			EasingStyle = Enum.EasingStyle.Sine,
+			EasingDirection = Enum.EasingDirection.InOut,
+		},
+		{
+			Keyframe = "C_Frame_2",
+			Time = 0.3500,
+			Duration = 0.2500,
+			CFrame = CFrame.new(),
+			EasingStyle = Enum.EasingStyle.Sine,
+			EasingDirection = Enum.EasingDirection.InOut,
+		},
+	},
+	V = {
+		{
+			Keyframe = "V_Frame_1",
+			Time = 0.0000,
+			Duration = 0.3000,
+			CFrame = CFrame.new(),
+			EasingStyle = Enum.EasingStyle.Sine,
+			EasingDirection = Enum.EasingDirection.InOut,
+		},
+	},
+	X = {
+		{
+			Keyframe = "X_Frame_1",
+			Time = 0.0000,
+			Duration = 0.3000,
+			CFrame = CFrame.new(),
+			EasingStyle = Enum.EasingStyle.Sine,
+			EasingDirection = Enum.EasingDirection.InOut,
+		},
+	},
+	B = {
+		{
+			Keyframe = "B_Frame_1",
+			Time = 0.0000,
+			Duration = 0.3000,
+			CFrame = CFrame.new(),
+			EasingStyle = Enum.EasingStyle.Sine,
+			EasingDirection = Enum.EasingDirection.InOut,
+		},
+	},
 }
-
-local function setLayer(track, layer)
-	layer = math.clamp(layer or 2, 1, #PriorityLayers)
-	track.Priority = PriorityLayers[layer]
-end
-
-local function createAnimModule(animator)
-	local allTracks = {}
-	local trackState = {}
-
-	local function loadTrack(id, layer, looped, defaultWeight)
-		if not id or id == "" then return nil end
-		local anim = Instance.new("Animation")
-		anim.AnimationId = "http://www.roblox.com/asset/?version=1&id=" .. tostring(id)
-		local track = animator:LoadAnimation(anim)
-		setLayer(track, layer)
-		track.Looped = (looped ~= nil) and looped or true
-		table.insert(allTracks, track)
-		trackState[track] = {
-			active = false,
-			timePos = nil,
-			weight = defaultWeight or 1
-		}
-		return track
-	end
-
-	local function updateTrack(track, targetTimePos, active, fadeOverride, weightOverride)
-		if not track then return end
-		local state = trackState[track]
-		local fade = (fadeOverride ~= nil) and fadeOverride or 0.3
-		local targetWeight = (weightOverride ~= nil) and weightOverride or (state and state.weight or 1)
-
-		if active then
-			if not state.active or not track.IsPlaying then
-				track:Play(fade)
-				track:AdjustWeight(targetWeight, 0.05)
-				state.active = true
-				state.timePos = nil
-			elseif math.abs((state.lastAppliedWeight or -1) - targetWeight) > 1e-4 then
-				track:AdjustWeight(targetWeight, 0.05)
-			end
-			state.lastAppliedWeight = targetWeight
-
-			if state.timePos ~= targetTimePos then
-				track.TimePosition = targetTimePos
-				track:AdjustSpeed(0)
-				state.timePos = targetTimePos
-			end
-		else
-			if state.active then
-				if track.IsPlaying then
-					track:Stop(fade)
-				end
-				state.active = false
-				state.timePos = nil
-				state.lastAppliedWeight = nil
-			end
-		end
-	end
-
-	local function stopAllTracks()
-		for _, track in ipairs(allTracks) do
-			pcall(function() track:Stop(0.15) end)
-			if trackState[track] then
-				trackState[track].active = false
-				trackState[track].timePos = nil
-				trackState[track].lastAppliedWeight = nil
-			end
-		end
-	end
-
-	local function destroyAllTracks()
-		for _, track in ipairs(allTracks) do
-			pcall(function() track:Stop() end)
-		end
-	end
-
-	-- Phase switch tracks (Layer 7)
-	local switchTrack = loadTrack("89280035", 7, false, 1)
-	local switchTrack2 = loadTrack("118838856009328", 7, false, 1)
-
-	-- Phase 2 "R" move combo tracks (Layer 7)
-	local phase2RComboSequence = {
-		{
-			track = loadTrack("243642291", 7, false, 1),
-			speed = 0.5,
-			duration = 0.65,
-			fade = 0.1,
-			summonLargeSubtrip = true,
-			startOffset = Vector3.new(0, 10, 10),
-			endOffset = Vector3.new(0, 0, -10),
-			curveArcOffset = Vector3.new(3.5, 2.5, -5),
-			spinAngularVelocity = Vector3.new(180, 360, 0),
-			pushRadius = 12,
-			pushDistance = 42,
-			tweenDelay = 0.35,
-			tweenDuration = 0.15
-		},
-		{
-			track = loadTrack("243642696", 7, false, 1),
-			speed = 0.5,
-			duration = 0.65,
-			fade = 0.1,
-			summonLargeSubtrip = true,
-			startOffset = Vector3.new(5, 0, 10),
-			endOffset = Vector3.new(0, 0, -10),
-			curveArcOffset = Vector3.new(3.5, 2.5, -5),
-			spinAngularVelocity = Vector3.new(0, 240, 720),
-			pushRadius = 13,
-			pushDistance = 48,
-			tweenDelay = 0.35,
-			tweenDuration = 0.15
-		},
-		{
-			track = loadTrack("243641880", 7, false, 1),
-			speed = 0.5,
-			duration = 0.55,
-			fade = 0.1,
-			summonLargeSubtrip = true,
-			startOffset = Vector3.new(-5, 0, 10),
-			endOffset = Vector3.new(0, 0, -10),
-			curveArcOffset = Vector3.new(-3.5, 2.5, -5),
-			spinAngularVelocity = Vector3.new(-320, -540, -240),
-			pushRadius = 15,
-			pushDistance = 58,
-			tweenDelay = 0.35,
-			tweenDuration = 0.15
-		}
-	}
-
-	-- Phase 2 "T" move tracks (Layers 5 & 6)
-	local phase2TMoveTrack1 = loadTrack("184467564", 5, true, 1)
-	local phase2TMoveTrack2 = loadTrack("88016955", 6, true, 1)
-
-	-- Phase 1 tracks & weights
-	local idleTrack1 = loadTrack("30196114", 2, true, 1)
-	local idleTrack2 = loadTrack("289454972", 2, true, 0.85)
-	local idleTrack3 = loadTrack("100355175", 3, true, 1)
-	local idleTrack4 = loadTrack("118838856009328", 4, true, 1)
-
-	local jumpTrack1 = loadTrack("94190213", 2, true, 1)
-	local jumpTrack2 = loadTrack("157568994", 3, true, 0.9)
-	local jumpTrack3 = loadTrack("105921722", 3, true, 1)
-
-	local fallTrack1 = loadTrack("118838856009328", 3, true, 1)
-	local fallTrack2 = loadTrack("233064613", 2, true, 0.85)
-	local fallTrack3 = loadTrack("157568994", 3, true, 0.9)
-
-	local walkTrack1 = loadTrack("180426354", 2, true, 1)
-	local walkOverlayTrack1 = loadTrack("321277423", 2, true, 0.75)
-	local walkOverlayTrack2 = loadTrack("233087184", 2, true, 0.8)
-	local walkOverlayTrack3 = loadTrack("243631640", 4, true, 1)
-
-	-- Phase 2 tracks & weights
-	local phase2IdleTrack1 = loadTrack("180436334", 2, true, 1)
-	local phase2IdleTrack2 = loadTrack("233087184", 3, true, 0.85)
-	local phase2IdleTrack3 = loadTrack("243592320", 4, true, 0.9)
-	local phase2IdleTrack4 = loadTrack("118838856009328", 4, true, 1)
-
-	local phase2WalkTrack1 = loadTrack("180436334", 2, true, 1)
-	local phase2WalkTrack2 = loadTrack("233087184", 3, true, 0.9)
-	local phase2WalkOverlayTrack1 = loadTrack("243592320", 4, true, 1)
-
-	-- Poses
-	local idlePose1 = CFrame.new(0.001062, -0.205469, -0.035423, 0.462053, -0.420812, -0.780657, 0.108852, 0.900510, -0.420991, 0.880147, 0.109544, 0.461889)
-	local idlePose2 = CFrame.new(-0.142280, -0.279388, 0.048970, 0.462058, -0.465830, -0.754656, 0.108859, 0.874296, -0.473029, 0.880143, 0.136415, 0.454685)
-
-	local walkPose1 = CFrame.new(0.000000, 0.000000, 0.000000, 0.992026, 0.000000, -0.126037, 0.000000, 1.000000, 0.000000, 0.126037, 0.000000, 0.992026)
-	local walkPose2 = CFrame.new(0.000000, 0.000000, 0.000000, 0.990851, 0.000000, 0.134957, 0.000000, 1.000000, 0.000000, -0.134957, 0.000000, 0.990851)
-
-	local walkOverlayCFrame1 = CFrame.new(0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 0.947046, 0.321097, 0.000000, -0.321097, 0.947046)
-	local walkOverlayCFrame2 = CFrame.new(0.000000, 0.000000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 0.971516, 0.236975, 0.000000, -0.236975, 0.971516)
-
-	local phase2IdlePose1 = CFrame.new(0.000000, 1.327000, 0.000000, 1.000000, 0.000000, 0.000000, 0.000000, 0.922562, -0.385848, 0.000000, 0.385848, 0.922562)
-	local phase2IdlePose2 = CFrame.new(0.000000, 1.632036, 0.213733, 1.000000, 0.000000, 0.000000, 0.000000, 0.846199, -0.532867, 0.000000, 0.532867, 0.846199)
-
-	local phase2WalkPose1 = CFrame.new(0.000000, 1.156655, 0.114051, 1.000000, 0.000000, 0.000000, 0.000000, 0.595627, 0.803261, 0.000000, -0.803261, 0.595627)
-	local phase2WalkPose2 = CFrame.new(0.000000, 0.898021, 0.071662, 1.000000, 0.000000, 0.000000, 0.000000, 0.735921, 0.677068, 0.000000, -0.677068, 0.735921)
-
-	local phase2TMovePose = CFrame.new(0.000000, 0.000000, 0.000000, -0.011200, 0.000000, 0.999937, 0.000000, 1.000000, 0.000000, -0.999937, 0.000000, -0.011200)
-
-	local function stepPhaseAnimations(ctx)
-		local dt = ctx.dt
-		local currentPhase = ctx.currentPhase
-		local stableAirborne = ctx.stableAirborne
-		local isFalling = ctx.isFalling
-		local isMoving = ctx.isMoving
-		local isPhase2TMoveActive = ctx.isPhase2TMoveActive
-
-		local targetPose = CFrame.new()
-		local idleAlpha = 0
-		local jumpTime = ctx.jumpTime or 0
-		local idleTime = ctx.idleTime or 0
-		local walkTime = ctx.walkTime or 0
-		local nextState = ctx.currentState
-
-		if currentPhase == "phase1" then
-			if isFalling then
-				nextState = "Falling"
-				targetPose = CFrame.new()
-
-				updateTrack(fallTrack1, 1.7, true, 0.3, 1)
-				updateTrack(fallTrack2, 0, true, 0.3, 0.85)
-				updateTrack(fallTrack3, 0, true, 0.5, 0.9)
-
-				updateTrack(jumpTrack1, 0, false, 0.3)
-				updateTrack(jumpTrack2, 0, false, 0.3)
-				updateTrack(jumpTrack3, 0, false, 0.3)
-				updateTrack(idleTrack1, 0, false, 0.3)
-				updateTrack(idleTrack2, 0, false, 0.3)
-				updateTrack(idleTrack3, 0, false, 0.3)
-				updateTrack(idleTrack4, 0, false, 0.3)
-				updateTrack(walkTrack1, 0, false, 0.3)
-				updateTrack(walkOverlayTrack1, 0, false, 0.3)
-				updateTrack(walkOverlayTrack2, 0, false, 0.3)
-				updateTrack(walkOverlayTrack3, 0, false, 0.3)
-			elseif stableAirborne then
-				if nextState ~= "Airborne" then
-					nextState = "Airborne"
-					jumpTime = 0
-				end
-				jumpTime = jumpTime + (dt * math.pi)
-				local alphaJump = (math.sin(jumpTime) + 1) * 0.5
-				targetPose = CFrame.new()
-
-				updateTrack(jumpTrack1, 0.5 + ((0.6 - 0.5) * alphaJump), true, 0.3, 1)
-				updateTrack(jumpTrack2, 0.1 * alphaJump, true, 0.3, 0.9)
-				updateTrack(jumpTrack3, 1, true, 0.3, 1)
-
-				updateTrack(fallTrack1, 0, false, 0.3)
-				updateTrack(fallTrack2, 0, false, 0.3)
-				updateTrack(fallTrack3, 0, false, 0.5)
-				updateTrack(idleTrack1, 0, false, 0.3)
-				updateTrack(idleTrack2, 0, false, 0.3)
-				updateTrack(idleTrack3, 0, false, 0.3)
-				updateTrack(idleTrack4, 0, false, 0.3)
-				updateTrack(walkTrack1, 0, false, 0.3)
-				updateTrack(walkOverlayTrack1, 0, false, 0.3)
-				updateTrack(walkOverlayTrack2, 0, false, 0.3)
-				updateTrack(walkOverlayTrack3, 0, false, 0.3)
-			elseif not isMoving then
-				if nextState ~= "Idle" then
-					nextState = "Idle"
-					idleTime = 0
-				end
-				idleTime = idleTime + (dt * math.pi / 3)
-				idleAlpha = (math.sin(idleTime) + 1) * 0.5
-				targetPose = idlePose1:Lerp(idlePose2, idleAlpha)
-
-				updateTrack(idleTrack1, 11 + (0.5 * idleAlpha), true, 0.3, 1)
-				updateTrack(idleTrack2, 0, true, 0.3, 0.85)
-				updateTrack(idleTrack3, 1 + ((0.8 - 1) * idleAlpha), true, 0.3, 1)
-				updateTrack(idleTrack4, 1 + ((1.1 - 1) * idleAlpha), true, 0.3, 1)
-
-				updateTrack(jumpTrack1, 0, false, 0.3)
-				updateTrack(jumpTrack2, 0, false, 0.3)
-				updateTrack(jumpTrack3, 0, false, 0.3)
-				updateTrack(fallTrack1, 0, false, 0.3)
-				updateTrack(fallTrack2, 0, false, 0.3)
-				updateTrack(fallTrack3, 0, false, 0.5)
-				updateTrack(walkTrack1, 0, false, 0.3)
-				updateTrack(walkOverlayTrack1, 0, false, 0.3)
-				updateTrack(walkOverlayTrack2, 0, false, 0.3)
-				updateTrack(walkOverlayTrack3, 0, false, 0.3)
-			else
-				if nextState ~= "Moving" then
-					nextState = "Moving"
-					walkTime = 0
-				end
-				walkTime = walkTime + (dt * ctx.walkBaseSpeed)
-				local alphaWalk = (math.sin(walkTime) + 1) * 0.5
-				local alphaOverlay = math.abs(math.sin(walkTime + (math.pi * 0.5)))
-
-				local primaryWalk = walkPose1:Lerp(walkPose2, alphaWalk)
-				local walkOverlayCF = walkOverlayCFrame2:Lerp(walkOverlayCFrame1, alphaOverlay)
-				targetPose = primaryWalk * walkOverlayCF
-
-				updateTrack(walkTrack1, 0.34 * alphaWalk, true, 0.3, 1)
-				updateTrack(walkOverlayTrack1, 0, true, 0.3, 0.75)
-				updateTrack(walkOverlayTrack2, 0.15, true, 0.3, 0.8)
-				updateTrack(walkOverlayTrack3, 0.15 * alphaOverlay, true, 0.3, 1)
-
-				updateTrack(idleTrack1, 0, false, 0.3)
-				updateTrack(idleTrack2, 0, false, 0.3)
-				updateTrack(idleTrack3, 0, false, 0.3)
-				updateTrack(idleTrack4, 0, false, 0.3)
-				updateTrack(jumpTrack1, 0, false, 0.3)
-				updateTrack(jumpTrack2, 0, false, 0.3)
-				updateTrack(jumpTrack3, 0, false, 0.3)
-				updateTrack(fallTrack1, 0, false, 0.3)
-				updateTrack(fallTrack2, 0, false, 0.3)
-				updateTrack(fallTrack3, 0, false, 0.5)
-			end
-		else
-			if isFalling then
-				nextState = "Falling"
-				targetPose = CFrame.new()
-
-				updateTrack(fallTrack1, 1.7, true, 0.3, 1)
-				updateTrack(fallTrack2, 0, true, 0.3, 0.85)
-				updateTrack(fallTrack3, 0, true, 0.5, 0.9)
-				updateTrack(phase2WalkOverlayTrack1, 0, true, 0.3, 1)
-
-				updateTrack(jumpTrack1, 0, false, 0.3)
-				updateTrack(jumpTrack2, 0, false, 0.3)
-				updateTrack(jumpTrack3, 0, false, 0.3)
-				updateTrack(phase2IdleTrack1, 0, false, 0.3)
-				updateTrack(phase2IdleTrack2, 0, false, 0.5)
-				updateTrack(phase2IdleTrack3, 0, false, 0.5)
-				updateTrack(phase2IdleTrack4, 0, false, 0.3)
-				updateTrack(phase2WalkTrack1, 0, false, 0.3)
-				updateTrack(phase2WalkTrack2, 0, false, 0.5)
-			elseif stableAirborne then
-				if nextState ~= "Airborne" then
-					nextState = "Airborne"
-					jumpTime = 0
-				end
-				jumpTime = jumpTime + (dt * math.pi)
-				local alphaJump = (math.sin(jumpTime) + 1) * 0.5
-				targetPose = CFrame.new()
-
-				updateTrack(jumpTrack1, 0.5 + ((0.6 - 0.5) * alphaJump), true, 0.3, 1)
-				updateTrack(jumpTrack2, 0.1 * alphaJump, true, 0.3, 0.9)
-				updateTrack(jumpTrack3, 1, true, 0.3, 1)
-				updateTrack(phase2WalkOverlayTrack1, 0, true, 0.3, 1)
-
-				updateTrack(fallTrack1, 0, false, 0.3)
-				updateTrack(fallTrack2, 0, false, 0.3)
-				updateTrack(fallTrack3, 0, false, 0.5)
-				updateTrack(phase2IdleTrack1, 0, false, 0.3)
-				updateTrack(phase2IdleTrack2, 0, false, 0.5)
-				updateTrack(phase2IdleTrack3, 0, false, 0.5)
-				updateTrack(phase2IdleTrack4, 0, false, 0.3)
-				updateTrack(phase2WalkTrack1, 0, false, 0.3)
-				updateTrack(phase2WalkTrack2, 0, false, 0.5)
-			elseif not isMoving then
-				if nextState ~= "Idle" then
-					nextState = "Idle"
-					idleTime = 0
-				end
-				idleTime = idleTime + (dt * math.pi / 3)
-				idleAlpha = (math.sin(idleTime) + 1) * 0.5
-				targetPose = phase2IdlePose1:Lerp(phase2IdlePose2, idleAlpha)
-
-				updateTrack(phase2IdleTrack1, 0.3 + ((0.33 - 0.3) * idleAlpha), true, 0.3, 1)
-				updateTrack(phase2IdleTrack2, 0.15 * idleAlpha, true, 0.5, 0.85)
-				updateTrack(phase2IdleTrack3, 0, true, 0.5, 0.9)
-				updateTrack(phase2IdleTrack4, 1.6 + ((1.66 - 1.6) * idleAlpha), true, 0.3, 1)
-
-				updateTrack(jumpTrack1, 0, false, 0.3)
-				updateTrack(jumpTrack2, 0, false, 0.3)
-				updateTrack(jumpTrack3, 0, false, 0.3)
-				updateTrack(fallTrack1, 0, false, 0.3)
-				updateTrack(fallTrack2, 0, false, 0.3)
-				updateTrack(fallTrack3, 0, false, 0.5)
-				updateTrack(phase2WalkTrack1, 0, false, 0.3)
-				updateTrack(phase2WalkTrack2, 0, false, 0.5)
-				updateTrack(phase2WalkOverlayTrack1, 0, false, 0.3)
-			else
-				if nextState ~= "Moving" then
-					nextState = "Moving"
-					walkTime = 0
-				end
-				walkTime = walkTime + (dt * ctx.walkBaseSpeed)
-				local alphaWalk = (math.sin(walkTime) + 1) * 0.5
-				targetPose = phase2WalkPose1:Lerp(phase2WalkPose2, alphaWalk)
-
-				updateTrack(phase2WalkTrack1, 0.2 + ((0.23 - 0.2) * alphaWalk), true, 0.3, 1)
-				updateTrack(phase2WalkTrack2, 0.1 * alphaWalk, true, 0.5, 0.9)
-				updateTrack(phase2WalkOverlayTrack1, 0, true, 0.3, 1)
-
-				updateTrack(jumpTrack1, 0, false, 0.3)
-				updateTrack(jumpTrack2, 0, false, 0.3)
-				updateTrack(jumpTrack3, 0, false, 0.3)
-				updateTrack(fallTrack1, 0, false, 0.3)
-				updateTrack(fallTrack2, 0, false, 0.3)
-				updateTrack(fallTrack3, 0, false, 0.5)
-				updateTrack(phase2IdleTrack1, 0, false, 0.3)
-				updateTrack(phase2IdleTrack2, 0, false, 0.5)
-				updateTrack(phase2IdleTrack3, 0, false, 0.5)
-				updateTrack(phase2IdleTrack4, 0, false, 0.3)
-			end
-
-			if isPhase2TMoveActive then
-				targetPose = phase2TMovePose
-			end
-		end
-
-		return {
-			targetPose = targetPose,
-			idleAlpha = idleAlpha,
-			currentState = nextState,
-			idleTime = idleTime,
-			jumpTime = jumpTime,
-			walkTime = walkTime
-		}
-	end
-
-	return {
-		switchTrack = switchTrack,
-		switchTrack2 = switchTrack2,
-		phase2RComboSequence = phase2RComboSequence,
-		phase2TMoveTrack1 = phase2TMoveTrack1,
-		phase2TMoveTrack2 = phase2TMoveTrack2,
-		stepPhaseAnimations = stepPhaseAnimations,
-		stopAllTracks = stopAllTracks,
-		destroyAllTracks = destroyAllTracks
-	}
-end
-
-return createAnimModule
